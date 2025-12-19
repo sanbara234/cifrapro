@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CifraPro | Marketplace de Negocios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { background-color: #f8fafc; color: #1e293b; }
+        .glass-nav { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border-bottom: 1px solid #e2e8f0; }
+        .card-white { background: white; border: 1px solid #e2e8f0; transition: 0.3s shadow; }
+        .card-white:hover { shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-color: #7c3aed; }
+        .btn-violet { background-color: #7c3aed; color: white; transition: 0.3s; }
+        .btn-violet:hover { background-color: #6d28d9; transform: translateY(-1px); }
+        .input-light { background: white; border: 1px solid #cbd5e1; padding: 12px; border-radius: 12px; width: 100%; color: #1e293b; }
+        .input-light:focus { border-color: #7c3aed; outline: none; ring: 2px ring-violet-200; }
+    </style>
+</head>
+<body class="font-sans">
+
+    <nav class="fixed w-full z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-black italic tracking-tighter text-slate-900">
+                <span class="text-violet-600">CIFRA</span>PRO
+            </div>
+            <div class="hidden md:flex space-x-8 text-xs font-bold uppercase tracking-widest text-slate-600">
+                <a href="#catalogo" class="hover:text-violet-600 transition">Comprar</a>
+                <a href="#vender" class="hover:text-violet-600 transition">Vender</a>
+            </div>
+            <a href="#vender" class="btn-violet px-6 py-2 rounded-full text-xs font-bold uppercase">Publicar</a>
+        </div>
+    </nav>
+
+    <header class="pt-32 pb-16 px-6 text-center bg-white border-b border-slate-100">
+        <h1 class="text-4xl md:text-6xl font-black text-slate-900 mb-4">Encontrá el negocio <br><span class="text-violet-600">que estabas buscando.</span></h1>
+        <p class="text-slate-500 max-w-xl mx-auto text-lg mb-8">La plataforma más transparente para comprar y vender empresas en Argentina.</p>
+    </header>
+
+    <section id="catalogo" class="max-w-7xl mx-auto px-6 py-16">
+        <h2 class="text-2xl font-bold mb-8 text-slate-800 flex items-center gap-2">
+            <div class="w-2 h-8 bg-violet-600 rounded-full"></div> Listados Recientes
+        </h2>
+        <div id="lista-negocios" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="animate-pulse bg-slate-200 h-64 rounded-3xl"></div>
+            <div class="animate-pulse bg-slate-200 h-64 rounded-3xl"></div>
+            <div class="animate-pulse bg-slate-200 h-64 rounded-3xl"></div>
+        </div>
+    </section>
+
+    <section id="vender" class="py-20 bg-slate-50">
+        <div class="max-w-xl mx-auto px-6">
+            <div class="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-xl text-center">
+                <h2 class="text-3xl font-black mb-2">Vendé tu empresa</h2>
+                <p class="text-slate-500 mb-8">Completá los datos y publicá en segundos.</p>
+                
+                <form id="form-registro" class="space-y-4 text-left">
+                    <label class="text-xs font-bold text-slate-400 uppercase ml-2">Nombre del Negocio</label>
+                    <input type="text" id="nombre" placeholder="Ej: Cafetería en Palermo" class="input-light" required>
+                    
+                    <label class="text-xs font-bold text-slate-400 uppercase ml-2">Rubro</label>
+                    <select id="rubro" class="input-light">
+                        <option value="Gastronomía">Gastronomía</option>
+                        <option value="Digital">Digital / SaaS</option>
+                        <option value="Servicios">Servicios B2B</option>
+                    </select>
+                    
+                    <label class="text-xs font-bold text-slate-400 uppercase ml-2">Ganancia Neta Anual (USD)</label>
+                    <input type="number" id="ganancia" placeholder="Ej: 25000" class="input-light" required>
+                    
+                    <button type="submit" class="w-full btn-violet py-5 rounded-2xl text-lg font-bold uppercase tracking-widest mt-4 shadow-lg shadow-violet-200">
+                        Publicar Ahora
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 text-center text-slate-400 text-xs font-bold border-t border-slate-100 uppercase tracking-widest">
+        © 2025 CIFRAPRO - Transparencia y Datos Reales.
+    </footer>
+
+    <script>
+        // --- CONFIGURACIÓN SUPABASE ---
+        const SUPABASE_URL = 'TU_URL_DE_SUPABASE'; 
+        const SUPABASE_KEY = 'TU_ANON_KEY_DE_SUPABASE';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const listaDiv = document.getElementById('lista-negocios');
+
+        // Cargar datos
+        async function cargarNegocios() {
+            const { data, error } = await _supabase
+                .from('negocios')
+                .select('*')
+                .order('id', { ascending: false });
+
+            if (error) { console.error(error); return; }
+
+            listaDiv.innerHTML = '';
+            data.forEach(n => {
+                listaDiv.innerHTML += `
+                    <div class="card-white p-8 rounded-[2rem] shadow-sm">
+                        <span class="text-[10px] font-black text-violet-600 uppercase tracking-widest bg-violet-50 px-3 py-1 rounded-full">${n.rubro}</span>
+                        <h3 class="text-2xl font-bold mt-4 mb-6 text-slate-800">${n.nombre}</h3>
+                        <div class="space-y-3 mb-8">
+                            <div class="flex justify-between text-sm border-b border-slate-50 pb-2">
+                                <span class="text-slate-400">Precio Sugerido:</span>
+                                <span class="font-black text-slate-800 uppercase">USD ${(n.ganancia * 3).toLocaleString()}</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-400">Ganancia Anual:</span>
+                                <span class="font-bold text-emerald-600">USD ${n.ganancia.toLocaleString()}</span>
+                            </div>
+                        </div>
+                        <button onclick="alert('Contactando por ${n.nombre}...')" class="w-full py-3 rounded-xl border-2 border-slate-100 text-slate-600 font-bold text-xs uppercase hover:bg-slate-50 transition">Ver Detalles</button>
+                    </div>
+                `;
+            });
+        }
+
+        // Guardar datos
+        document.getElementById('form-registro').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nombre = document.getElementById('nombre').value;
+            const rubro = document.getElementById('rubro').value;
+            const ganancia = document.getElementById('ganancia').value;
+
+            const { error } = await _supabase
+                .from('negocios')
+                .insert([{ nombre, rubro, ganancia: parseInt(ganancia), precio: ganancia * 3 }]);
+
+            if (error) {
+                alert("Error al guardar en Supabase. Revisá las credenciales.");
+            } else {
+                alert("¡Negocio publicado con éxito!");
+                document.getElementById('form-registro').reset();
+                cargarNegocios();
+            }
+        });
+
+        cargarNegocios();
+    </script>
+</body>
+</html>
